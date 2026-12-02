@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102d36">
+  <meta name="description" content="Explore how simple binary rules create complex behavior. Build, edit, and simulate reproducible random Boolean networks in your browser.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Boolean Network — Dynamics Lab</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#workspace">Skip to simulation</a>
+  <header class="app-header">
+    <a class="brand" href="./" aria-label="Boolean Network home"><span class="brand-mark" aria-hidden="true">b<span>n</span></span><span>Boolean Network<small>DYNAMICS LAB</small></span></a>
+    <div class="header-actions"><span class="local-note">Runs in your browser</span><button id="help" class="button quiet">How it works <span class="help-icon" aria-hidden="true">?</span></button><button id="export-json" class="button">Save experiment</button><label class="button" for="import-file">Open experiment</label><input type="file" id="import-file" accept=".json,application/json" class="visually-hidden"></div>
+  </header>
+  <main class="app-layout">
+    <aside class="sidebar" aria-label="Experiment configuration">
+      <div class="sidebar-intro"><span class="eyebrow">THE EXPERIMENT</span><h1>Simple rules.<br> Complex behavior.</h1><p>Build a network. Follow its evolution. Find the patterns.</p></div>
+      <form id="configuration">
+        <div class="section-heading"><h2>Network setup</h2><span class="pill">N / K model</span></div>
+        <label for="node-count">Nodes <span>N</span></label><input id="node-count" type="number" min="1" max="256" value="64" required><p class="field-note">Binary nodes in your network · 1–256</p>
+        <label for="input-count">Inputs per node <span>K</span></label><input id="input-count" type="number" min="0" max="5" value="2" required><p class="field-note">Connections feeding each node · 0–5</p>
+        <label for="iterations">Iterations</label><input id="iterations" type="number" min="1" max="2000" value="96" required><p class="field-note">Synchronous updates · 1–2,000</p>
+        <label for="seed">Random seed</label><div class="seed-row"><input id="seed" type="number" min="0" max="4294967295" value="42" required><button id="new-seed" type="button" class="button icon-button" title="Choose a new random seed" aria-label="Choose a new random seed">↻</button></div><p class="field-note">Same seed, same starting network.</p>
+        <button class="button primary full-width" type="submit">Generate network</button>
+      </form>
+      <div class="presets"><h2>Explore a starting point</h2><button class="preset" data-k="1"><span><strong>Fewer connections</strong><small>K = 1 · explore simpler dynamics</small></span><span class="preset-symbol" aria-hidden="true">⌁</span></button><button class="preset" data-k="2"><span><strong>A little more complexity</strong><small>K = 2 · our default experiment</small></span><span class="preset-symbol" aria-hidden="true">⌘</span></button><button class="preset" data-k="3"><span><strong>More interdependence</strong><small>K = 3 · explore denser networks</small></span><span class="preset-symbol" aria-hidden="true">✳</span></button></div>
+      <div class="sidebar-footer"><span class="tiny-network" aria-hidden="true">●─●─●</span><p>Small changes can lead<br>to unexpected outcomes.</p></div>
+    </aside>
+    <section id="workspace" class="workspace" aria-label="Simulation workspace" tabindex="-1">
+      <div class="workspace-heading"><div><span class="eyebrow">OBSERVE & EXPLORE</span><h2>Your network, unfolding.</h2></div><span id="experiment-label" class="experiment-label">SEED 42</span></div>
+      <p id="notice" role="status" class="notice" hidden></p>
+      <div class="stats" aria-label="Simulation statistics"><div><span>NETWORK SIZE</span><strong id="stat-n">64 <small>nodes</small></strong></div><div><span>ACTIVE NODES</span><strong id="stat-active">—</strong></div><div><span>AT SELECTED STEP</span><strong id="stat-step">96</strong></div><div><span>ATTRACTOR</span><strong id="stat-attractor">—</strong></div></div>
+      <section class="panel dynamics-panel" aria-labelledby="dynamics-title">
+        <div class="panel-heading"><div><h3 id="dynamics-title">Network dynamics</h3><p>Each column is a node. Each row is a moment in time.</p></div><div class="legend"><span><i class="off-swatch"></i>Off · 0</span><span><i class="on-swatch"></i>On · 1</span></div></div>
+        <div class="plot-layout"><span class="y-axis">TIME / STEPS</span><div class="plot-scroll" id="plot-scroll"><canvas id="dynamics" width="960" height="340" role="img" aria-label="Network state history. Use the step slider and node selector below to inspect individual states."></canvas></div></div>
+        <div class="plot-caption"><span>t = 0</span><p id="plot-caption">64 nodes · 97 states</p><button id="export-png" class="text-button">Download image</button></div>
+        <div class="simulation-controls"><div class="run-buttons"><button id="run" class="button primary"><span aria-hidden="true">▶</span> Run simulation</button><button id="step" class="button">Step</button><button id="reset" class="button quiet">Reset</button></div><button id="export-csv" class="button quiet">Export CSV</button></div>
+        <div class="timeline"><label for="time-step">Inspect step <output id="time-label" for="time-step">96</output></label><input id="time-step" type="range" min="0" max="96" value="96"><span id="time-end">96</span></div>
+      </section>
+      <div class="detail-grid">
+        <section class="panel topology-panel" aria-labelledby="topology-title"><div class="panel-heading"><div><h3 id="topology-title">The connections</h3><p>Select a node to inspect its rule.</p></div><span id="connections-label" class="pill">128 links</span></div><div id="topology" class="topology" aria-label="Network topology"></div><div class="topology-caption"><span><i class="selected-swatch"></i>Selected node</span><span id="topology-note">Showing all nodes</span></div></section>
+        <section class="panel node-panel" aria-labelledby="node-title"><div class="panel-heading"><div><h3 id="node-title">Inside a node</h3><p>Change a rule. See what happens.</p></div><span id="current-state" class="state-badge">State 0</span></div>
+          <form id="node-editor"><div class="editor-row"><div><label for="selected-node">Selected node</label><select id="selected-node"></select></div><div><label for="initial-state">Initial state</label><select id="initial-state"><option value="0">0 · Off</option><option value="1">1 · On</option></select></div></div><label for="input-nodes">Input nodes <span>ordered IDs</span></label><input id="input-nodes" type="text" autocomplete="off" spellcheck="false" aria-describedby="input-note"><p id="input-note" class="field-note">Comma-separated IDs. First input is the most significant bit.</p><label for="function-number">Function number</label><input id="function-number" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" required aria-describedby="function-note"><p id="function-note" class="field-note"></p><details class="truth-details"><summary>View truth table</summary><table><thead><tr><th scope="col">Inputs</th><th scope="col">Next state</th></tr></thead><tbody id="truth-table"></tbody></table></details><button class="button full-width" type="submit">Apply changes & rerun</button></form>
+        </section>
+      </div>
+      <footer class="workspace-footer"><p>Deterministic rules. Emergent possibilities.</p><span>Synchronous Boolean networks · All data stays on this device</span></footer>
+    </section>
+  </main>
+  <dialog id="guide"><div class="dialog-heading"><span class="eyebrow">A QUICK FIELD GUIDE</span><button id="close-help" class="button quiet" aria-label="Close guide">Close</button></div><h2>From bits to behavior.</h2><p>A Boolean network is a set of nodes, each holding either <strong>0</strong> (off) or <strong>1</strong> (on). Every node reads its inputs and uses a truth table to decide its next state. All nodes update together.</p><h3>Try an experiment</h3><ol><li>Choose a node count, input count, and seed, then generate a network.</li><li>Look for repeating bands in the dynamics chart. A repeated complete state marks an attractor: a fixed point or a cycle.</li><li>Use the timeline to inspect a step. Select a node in the diagram or dropdown to see its state and rule.</li><li>Edit its initial state, ordered inputs, or function number, then apply your changes.</li></ol><h3>Reading function numbers</h3><p>For K inputs there are 2<sup>K</sup> truth-table rows. The function number encodes their outputs in binary, from input 00…0 to 11…1, most significant output bit first. For two inputs, function 6 is XOR (outputs 0, 1, 1, 0). This matches the original NKC library.</p><h3>Reproducible by design</h3><p>The same parameters and seed generate the same network in this version. Save a JSON experiment to preserve edits, or export the complete state history as CSV. Imported and saved files stay on your device. This version supports up to 256 nodes, 5 inputs per node, and 2,000 iterations.</p><p class="field-note">A seed generates distinct inputs per node; self-connections are allowed. Each rule output and each initial state have a 50% chance of being on. A short simulation may not reach an attractor.</p></dialog>
+</body>
+</html>
